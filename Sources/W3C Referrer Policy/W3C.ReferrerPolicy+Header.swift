@@ -34,7 +34,7 @@ extension W3C.ReferrerPolicy {
     /// A client that knows the last policy uses it; one that does not falls
     /// back to the last one it knows. An empty list gives an empty value,
     /// which sets no policy.
-    public static func headerValue(_ policies: some Sequence<Self>) -> String {
+    public static func headerValue(_ policies: some Swift.Sequence<Self>) -> String {
         policies.map(\.token).joined(separator: ", ")
     }
 }
@@ -57,7 +57,7 @@ extension W3C.ReferrerPolicy {
                 element.append(contentsOf: quotedString(in: scalars, at: &position))
                 if position < scalars.count { continue }
             } else if position < scalars.count {
-                position += 1  // the comma
+                position += 1
             }
             elements.append(trimmingWhitespace(String(element)))
             element = String.UnicodeScalarView()
