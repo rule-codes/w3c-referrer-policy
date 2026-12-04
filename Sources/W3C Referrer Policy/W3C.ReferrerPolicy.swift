@@ -45,7 +45,7 @@ extension W3C.ReferrerPolicy {
     /// The match ignores ASCII case, as the header field's grammar does
     /// (§ 4.1, RFC 5234 § 2.3). Surrounding whitespace is not removed.
     public init?(token: some StringProtocol) {
-        guard let policy = Self.allCases.first(where: { Self.equalIgnoringASCIICase($0.rawValue, token) }) else {
+        guard let policy = Self.allCases.first(where: { Self.equalIgnoringASCIICase($0.token, token) }) else {
             return nil
         }
         self = policy

@@ -42,58 +42,68 @@ extension W3C.ReferrerPolicy {
 extension W3C.ReferrerPolicy {
 
     /// The elements of a field value, as Fetch's "get, decode, and split" gives them.
+    ///
+    /// Every delimiter is ASCII, and no byte of a multi-byte UTF-8 sequence is,
+    /// so splitting the UTF-8 bytes gives the elements that splitting the code points gives.
     private static func elements(of value: String) -> [String] {
-        let scalars = Array(value.unicodeScalars)
+        let bytes = Array(value.utf8)
         var position = 0
         var elements: [String] = []
-        var element = String.UnicodeScalarView()
+        var element: [UInt8] = []
 
         while true {
-            while position < scalars.count, scalars[position] != "\"", scalars[position] != "," {
-                element.append(scalars[position])
+            while position < bytes.count, bytes[position] != .quotationMark, bytes[position] != .comma {
+                element.append(bytes[position])
                 position += 1
             }
-            if position < scalars.count, scalars[position] == "\"" {
-                element.append(contentsOf: quotedString(in: scalars, at: &position))
-                if position < scalars.count { continue }
-            } else if position < scalars.count {
+            if position < bytes.count, bytes[position] == .quotationMark {
+                element.append(contentsOf: quotedString(in: bytes, at: &position))
+                if position < bytes.count { continue }
+            } else if position < bytes.count {
                 position += 1
             }
-            elements.append(trimmingWhitespace(String(element)))
-            element = String.UnicodeScalarView()
-            if position >= scalars.count { return elements }
+            elements.append(String(decoding: trimmingWhitespace(element[...]), as: UTF8.self))
+            element = []
+            if position >= bytes.count { return elements }
         }
     }
 
     /// The quoted string at `position`, quotes and backslashes kept,
     /// as Fetch's "collect an HTTP quoted string" gives it.
     private static func quotedString(
-        in scalars: [Unicode.Scalar],
+        in bytes: [UInt8],
         at position: inout Int
-    ) -> ArraySlice<Unicode.Scalar> {
+    ) -> ArraySlice<UInt8> {
         let start = position
         position += 1
-        while position < scalars.count {
-            let scalar = scalars[position]
+        while position < bytes.count {
+            let byte = bytes[position]
             position += 1
-            if scalar == "\\" {
-                if position >= scalars.count { break }
+            if byte == .reverseSolidus {
+                if position >= bytes.count { break }
                 position += 1
-            } else if scalar == "\"" {
+            } else if byte == .quotationMark {
                 break
             }
         }
-        return scalars[start..<position]
+        return bytes[start..<position]
     }
 
-    private static func trimmingWhitespace(_ element: String) -> String {
-        let isWhitespace: (Unicode.Scalar) -> Bool = { $0 == " " || $0 == "\t" }
-        let scalars = element.unicodeScalars
-        guard let start = scalars.firstIndex(where: { !isWhitespace($0) }),
-            let end = scalars.lastIndex(where: { !isWhitespace($0) })
+    private static func trimmingWhitespace(_ element: ArraySlice<UInt8>) -> ArraySlice<UInt8> {
+        let isWhitespace: (UInt8) -> Bool = { $0 == .space || $0 == .tab }
+        guard let start = element.firstIndex(where: { !isWhitespace($0) }),
+            let end = element.lastIndex(where: { !isWhitespace($0) })
         else {
-            return ""
+            return []
         }
-        return String(scalars[start...end])
+        return element[start...end]
     }
+}
+
+extension UInt8 {
+    fileprivate static let quotationMark = UInt8(ascii: "\"")
+    fileprivate static let comma = UInt8(ascii: ",")
+    fileprivate static let reverseSolidus = UInt8(ascii: "\\")
+    fileprivate static let space = UInt8(ascii: " ")
+    fileprivate static let tab = UInt8(ascii: "\t")
 }

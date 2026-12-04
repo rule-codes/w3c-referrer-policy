@@ -87,6 +87,13 @@ extension `W3C.ReferrerPolicy Tests` {
         }
 
         @Test
+        func `characters outside ASCII split as code points do`() {
+            #expect(W3C.ReferrerPolicy(headerValue: "origin, caf\u{E9}") == .origin)
+            #expect(W3C.ReferrerPolicy(headerValue: "\u{1F600}, same-origin, \"\u{E9},\\\u{E9}origin\"") == .sameOrigin)
+            #expect(W3C.ReferrerPolicy(headerValue: "\u{A0}origin") == nil)
+        }
+
+        @Test
         func `an empty field sets no policy`() {
             #expect(W3C.ReferrerPolicy(headerValue: "") == nil)
             #expect(W3C.ReferrerPolicy(headerValue: " ") == nil)
