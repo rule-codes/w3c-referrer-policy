@@ -116,7 +116,7 @@ extension `W3C.ReferrerPolicy Tests` {
         @Test
         func `an empty list serializes to an empty field`() {
             let value = W3C.ReferrerPolicy.headerValue([])
-            #expect(value == "")
+            #expect(value.isEmpty)
             #expect(W3C.ReferrerPolicy(headerValue: value) == nil)
         }
     }
