@@ -121,3 +121,12 @@ extension `W3C.ReferrerPolicy Tests` {
         }
     }
 }
+
+extension `W3C.ReferrerPolicy Tests`.Header {
+    @Test
+    func `a field sent as several lines is one value with the lines joined by commas`() {
+        let lines = ["no-referrer, origin", "unsafe-url", "future-policy"]
+        #expect(W3C.ReferrerPolicy(headerValue: lines.joined(separator: ",")) == .unsafeURL)
+        #expect(W3C.ReferrerPolicy(headerValue: ["strict-origin", ""].joined(separator: ",")) == .strictOrigin)
+    }
+}
