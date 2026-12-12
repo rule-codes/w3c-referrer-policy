@@ -5,11 +5,24 @@ extension W3C.ReferrerPolicy {
     public static let headerName = "Referrer-Policy"
 
     public init?(headerValue: some StringProtocol) {
+        let text = String(headerValue)
+        let bytes = text.utf8.span
         var policy: Self?
-        for element in Self.elements(of: String(headerValue)) {
-            if let known = Self(token: element) {
+        var position = 0
+        while true {
+            let start = position
+            while position < bytes.count, bytes[position] != .comma {
+                if bytes[position] == .quotationMark {
+                    Self.skipQuotedString(in: bytes, at: &position)
+                } else {
+                    position += 1
+                }
+            }
+            if let known = Self(element: bytes.extracting(start..<position)) {
                 policy = known
             }
+            guard position < bytes.count else { break }
+            position += 1
         }
         guard let policy else { return nil }
         self = policy
@@ -18,62 +31,42 @@ extension W3C.ReferrerPolicy {
     public var headerValue: String { token }
 
     public static func headerValue(_ policies: some Swift.Sequence<Self>) -> String {
-        policies.map(\.token).joined(separator: ", ")
+        var value = ""
+        for policy in policies {
+            if !value.isEmpty { value += ", " }
+            value += policy.token
+        }
+        return value
     }
 }
 
 extension W3C.ReferrerPolicy {
 
-    private static func elements(of value: String) -> [String] {
-        let bytes = Array(value.utf8)
-        var position = 0
-        var elements: [String] = []
-        var element: [UInt8] = []
-
-        while true {
-            while position < bytes.count, bytes[position] != .quotationMark, bytes[position] != .comma {
-                element.append(bytes[position])
-                position += 1
-            }
-            if position < bytes.count, bytes[position] == .quotationMark {
-                element.append(contentsOf: quotedString(in: bytes, at: &position))
-                if position < bytes.count { continue }
-            } else if position < bytes.count {
-                position += 1
-            }
-            elements.append(String(decoding: trimmingWhitespace(element[...]), as: UTF8.self))
-            element = []
-            if position >= bytes.count { return elements }
+    private init?(element: Span<UInt8>) {
+        var start = 0
+        var end = element.count
+        while start < end, element[start] == .space || element[start] == .tab { start += 1 }
+        while end > start, element[end - 1] == .space || element[end - 1] == .tab { end -= 1 }
+        let trimmed = element.extracting(start..<end)
+        for policy in Self.allCases where Self.equalIgnoringASCIICase(policy.token, trimmed) {
+            self = policy
+            return
         }
+        return nil
     }
 
-    private static func quotedString(
-        in bytes: [UInt8],
-        at position: inout Int
-    ) -> ArraySlice<UInt8> {
-        let start = position
+    private static func skipQuotedString(in bytes: Span<UInt8>, at position: inout Int) {
         position += 1
         while position < bytes.count {
             let byte = bytes[position]
             position += 1
             if byte == .reverseSolidus {
-                if position >= bytes.count { break }
+                if position >= bytes.count { return }
                 position += 1
             } else if byte == .quotationMark {
-                break
+                return
             }
         }
-        return bytes[start..<position]
-    }
-
-    private static func trimmingWhitespace(_ element: ArraySlice<UInt8>) -> ArraySlice<UInt8> {
-        let isWhitespace: (UInt8) -> Bool = { $0 == .space || $0 == .tab }
-        guard let start = element.firstIndex(where: { !isWhitespace($0) }),
-            let end = element.lastIndex(where: { !isWhitespace($0) })
-        else {
-            return []
-        }
-        return element[start...end]
     }
 }
 
