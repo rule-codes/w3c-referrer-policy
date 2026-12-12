@@ -30,6 +30,7 @@ extension W3C.ReferrerPolicy {
 
     public var headerValue: String { token }
 
+    @inlinable
     public static func headerValue(_ policies: some Swift.Sequence<Self>) -> String {
         var value = ""
         value.reserveCapacity(policies.underestimatedCount * 33)
