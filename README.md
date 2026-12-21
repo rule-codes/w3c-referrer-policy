@@ -4,6 +4,13 @@ Use this package when you write or read the Referrer-Policy header field, or nam
 
 Class: standard.
 
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/w3c-referrer-policy", branch: "main")`
+- `.product(name: "W3C Referrer Policy", package: "w3c-referrer-policy")`
+
 ## Products
 
 - `W3C Referrer Policy` (library)
