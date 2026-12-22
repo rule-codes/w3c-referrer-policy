@@ -2,7 +2,7 @@ public import W3C
 
 extension W3C {
 
-    @frozen public enum ReferrerPolicy: String, Sendable, Hashable, CaseIterable {
+    @frozen public enum ReferrerPolicy: String, Hashable, CaseIterable {
 
         case noReferrer = "no-referrer"
 
