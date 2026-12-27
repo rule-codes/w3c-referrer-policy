@@ -129,4 +129,25 @@ extension `W3C.ReferrerPolicy Tests`.Header {
         #expect(W3C.ReferrerPolicy(headerValue: lines.joined(separator: ",")) == .unsafeURL)
         #expect(W3C.ReferrerPolicy(headerValue: ["strict-origin", ""].joined(separator: ",")) == .strictOrigin)
     }
+
+    @Test
+    func `a backslash inside a quoted string takes the next character with it`() {
+        #expect(W3C.ReferrerPolicy(headerValue: #""a\",origin,b""#) == nil)
+        #expect(W3C.ReferrerPolicy(headerValue: #""a\\",origin"#) == .origin)
+        #expect(W3C.ReferrerPolicy(headerValue: #"\",origin"#) == nil)
+        #expect(W3C.ReferrerPolicy(headerValue: #"origin,"\"#) == .origin)
+    }
+
+    @Test
+    func `a sequence that estimates its count far too low serializes in full`() {
+        #expect(W3C.ReferrerPolicy.headerValue(Unestimated()) == "origin, unsafe-url")
+    }
+}
+
+private struct Unestimated: Swift.Sequence {
+    let underestimatedCount = Int.min
+
+    func makeIterator() -> IndexingIterator<[W3C.ReferrerPolicy]> {
+        [.origin, .unsafeURL].makeIterator()
+    }
 }

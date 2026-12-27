@@ -27,34 +27,28 @@ extension W3C.ReferrerPolicy {
     public var token: String { rawValue }
 
     public init?(token: some StringProtocol) {
-        guard let policy = Self.allCases.first(where: { Self.equalIgnoringASCIICase($0.token, token) }) else {
-            return nil
+        let text = String(token)
+        let bytes = text.utf8.span
+        for policy in Self.allCases where Self.isToken(policy.token, bytes) {
+            self = policy
+            return
         }
-        self = policy
+        return nil
     }
 }
 
 extension W3C.ReferrerPolicy {
 
-    private static func equalIgnoringASCIICase(_ lhs: String, _ rhs: some StringProtocol) -> Bool {
-        let lhs = lhs.utf8
-        let rhs = rhs.utf8
-        guard lhs.count == rhs.count else { return false }
-        return zip(lhs, rhs).allSatisfy { lower($0) == lower($1) }
-    }
-
-    static func equalIgnoringASCIICase(_ lhs: String, _ rhs: Span<UInt8>) -> Bool {
-        let lhs = lhs.utf8.span
-        guard lhs.count == rhs.count else { return false }
-        var index = 0
-        while index < lhs.count {
-            guard lower(lhs[index]) == lower(rhs[index]) else { return false }
-            index += 1
+    private static func isToken(_ token: String, _ bytes: Span<UInt8>) -> Bool {
+        let token = token.utf8.span
+        guard token.count == bytes.count else { return false }
+        for index in token.indices where token[index] != lower(bytes[index]) {
+            return false
         }
         return true
     }
 
-    private static func lower(_ byte: UInt8) -> UInt8 {
+    static func lower(_ byte: UInt8) -> UInt8 {
         (0x41...0x5A).contains(byte) ? byte | 0x20 : byte
     }
 }
