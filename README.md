@@ -1,10 +1,12 @@
 # w3c-referrer-policy
 
+An independent implementation of W3C Referrer Policy. Not affiliated with, endorsed by or certified by the W3C.
+
 Use this package when you write or read the Referrer-Policy header field, or name a referrer policy anywhere else, as W3C Referrer Policy defines it.
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
