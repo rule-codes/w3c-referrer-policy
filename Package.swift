@@ -15,13 +15,13 @@ let package = Package(
         .library(name: "W3C Referrer Policy", targets: ["W3C Referrer Policy"])
     ],
     dependencies: [
-        .package(url: "https://github.com/rule-codes/w3c", branch: "main")
+        .package(url: "https://github.com/rule-codes/w3c-publications", branch: "main")
     ],
     targets: [
         .target(
             name: "W3C Referrer Policy",
             dependencies: [
-                .product(name: "W3C", package: "w3c")
+                .product(name: "W3C", package: "w3c-publications")
             ]
         ),
         .testTarget(
